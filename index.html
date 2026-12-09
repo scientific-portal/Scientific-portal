@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>بوابة اللجنة العلمية - دفعة 42</title>
+
+  <!-- تحميل Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- تحميل مكتبة Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- تحميل خط Cairo العربي -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- إعدادات Tailwind للألوان والوضع الليلي -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Segoe UI', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            appBg: '#f6f4fb',
+            appCard: '#ffffff',
+            appBorder: '#e6dff2',
+            plum: '#4c2a85',
+            plumDark: '#3c2a52',
+            accent: '#7c5dfa',
+            lavenderTint: '#ede7f9',
+            ink: '#1e162b',
+            muted: '#6b627d',
+            darkBg: '#160f20',
+            darkCard: '#231832',
+            darkElevated: '#2d1f3e',
+            darkBorder: '#3d2e54',
+            darkInk: '#f3efff',
+            darkMuted: '#a99cc0',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Cairo', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .hero-gradient {
+      background: linear-gradient(135deg, #3c2a52 0%, #4c2a85 52%, #7c5dfa 100%);
+    }
+
+    .modal-backdrop {
+      transition: opacity 0.24s ease;
+    }
+    .modal-sheet {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* تنسيق شريط تقدم الصوت */
+    input[type="range"].audio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].audio-slider::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(76, 42, 133, 0.22);
+    }
+    .dark input[type="range"].audio-slider::-webkit-slider-runnable-track {
+      background: rgba(237, 231, 249, 0.22);
+    }
+    input[type="range"].audio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #4c2a85;
+      margin-top: -4px;
+    }
+    .dark input[type="range"].audio-slider::-webkit-slider-thumb {
+      background: #d8c9ff;
+    }
+  </style>
+</head>
+<body class="bg-appBg dark:bg-darkBg text-ink dark:text-darkInk min-h-screen transition-colors duration-300">
+
+  <!-- الحاوية الرئيسية بنمط تطبيق الجوال -->
+  <div class="max-w-[480px] mx-auto min-h-screen bg-appBg dark:bg-darkBg relative flex flex-col shadow-[0_0_55px_rgba(60,42,82,0.10)]">
+
+    <!-- ==================== 1. الشريط العلوي الثابت (Sticky Header) ==================== -->
+    <header class="sticky top-0 z-30 bg-appCard/95 dark:bg-darkCard/95 backdrop-blur-md border-b border-appBorder dark:border-darkBorder px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-[14px] bg-plum flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/>
+            <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/>
+            <circle cx="20" cy="10" r="2"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-[14px] font-extrabold leading-tight text-ink dark:text-darkInk truncate">بوابة اللجنة العلمية</h1>
+            <span id="connectionBadge" class="px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[9px] font-extrabold shrink-0">متصل</span>
+          </div>
+          <p class="text-[11px] font-semibold text-muted dark:text-darkMuted truncate">دفعة 42 • الأرشيف الأكاديمي</p>
+        </div>
+      </div>
+
+      <!-- مفتاح التبديل (طالب / مشرف) + زر الوضع الليلي -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center bg-lavenderTint/80 dark:bg-darkElevated p-1 rounded-full border border-appBorder dark:border-darkBorder">
+          <button
+            id="btnRoleStudent"
+            onclick="switchRole('student')"
+            title="واجهة الطلاب"
+            aria-label="واجهة الطلاب"
+            class="px-3 py-1.5 rounded-full flex items-center justify-center transition-all duration-200 bg-plum text-white shadow-xs">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+          </button>
+          <button
+            id="btnRoleAdmin"
+            onclick="switchRole('admin')"
+            title="لوحة المشرفين"
+            aria-label="لوحة المشرفين"
+            class="px-3 py-1.5 rounded-full flex items-center justify-center transition-all duration-200 text-muted dark:text-darkMuted">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </button>
+        </div>
+
+        <button
+          onclick="toggleTheme()"
+          aria-label="تبديل الوضع الليلي والنهاري"
+          class="w-9 h-9 rounded-full bg-lavenderTint/80 dark:bg-darkElevated border border-appBorder dark:border-darkBorder flex items-center justify-center text-plum dark:text-[#d8c9ff] active:scale-95 transition">
+          <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 2. واجهة الطلاب (Student View) ==================== -->
+    <main id="studentView" class="flex-1 px-4 pt-4 pb-28 space-y-4">
+
+      <!-- بطاقة الترحيب -->
+      <section class="bg-appCard dark:bg-darkCard border border-appBorder dark:border-darkBorder rounded-[20px] p-4 shadow-[0_4px_18px_rgba(60,42,82,0.04)]">
+        <div class="flex items-start gap-2.5">
+          <span class="shrink-0 mt-0.5 px-2.5 py-0.5 rounded-lg bg-plumDark dark:bg-plum text-white text-[11px] font-bold">إعلان</span>
+          <div class="min-w-0">
+            <h2 class="text-[13.5px] font-extrabold text-ink dark:text-darkInk leading-snug">
+              مرحباً بكم في بوابة اللجنة العلمية - دفعة 42
+            </h2>
+            <p class="text-[12px] text-muted dark:text-darkMuted mt-1 leading-relaxed">
+              الأرشيف الأكاديمي الموحد للترمين الأول والثاني؛ تصفح التفريغات والسلايدات والصوتيات والملخصات بضغطة زر.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- البانر الرئيسي للمكتبة -->
+      <section class="hero-gradient rounded-[22px] p-5 text-white shadow-[0_12px_30px_rgba(60,42,82,0.24)] space-y-4">
+        <div>
+          <h2 class="text-[18.5px] font-extrabold leading-snug">مكتبة المحاضرات والملفات الطبية</h2>
+          <p class="text-[12px] text-purple-100/90 mt-1 leading-relaxed">
+            ابحث بسرعة بالعنوان، اسم الدكتور، المادة، أو الفصل الدراسي.
+          </p>
+        </div>
+
+        <!-- بطاقتا الإحصائيات -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white/15 backdrop-blur-sm border border-white/15 rounded-[16px] py-3 px-3 text-center">
+            <div id="heroTotalFiles" class="text-xl font-extrabold leading-none">0</div>
+            <div class="text-[11px] text-purple-100/90 mt-1.5 font-semibold">إجمالي الملفات</div>
+          </div>
+          <div class="bg-white/15 backdrop-blur-sm border border-white/15 rounded-[16px] py-3 px-3 text-center">
+            <div id="heroTotalSubjects" class="text-xl font-extrabold leading-none">0</div>
+            <div class="text-[11px] text-purple-100/90 mt-1.5 font-semibold">المواد المتاحة</div>
+          </div>
+        </div>
+
+        <!-- شريط البحث المدمج -->
+        <div class="relative">
+          <input
+            type="text"
+            id="searchInput"
+            oninput="renderLibrary()"
+            placeholder="ابحث بعنوان المحاضرة، اسم الدكتور، أو الفصل..."
+            class="w-full bg-white dark:bg-darkCard text-ink dark:text-darkInk placeholder:text-muted/80 dark:placeholder:text-darkMuted text-[12.5px] font-medium rounded-full py-3 pr-4 pl-11 shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-300/60"
+          />
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted dark:text-darkMuted pointer-events-none">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </span>
+        </div>
+      </section>
+
+      <!-- زر فتح الفهرس التفصيلي البارز -->
+      <button
+        onclick="openDetailedIndex()"
+        class="w-full text-right bg-appCard dark:bg-darkCard border border-plum/25 dark:border-darkBorder hover:border-plum rounded-[20px] p-3.5 shadow-[0_6px_20px_rgba(76,42,133,0.07)] flex items-center justify-between gap-3 active:scale-[0.99] transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-[14px] bg-lavenderTint dark:bg-darkElevated text-plum dark:text-[#d8c9ff] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              <line x1="8" y1="7" x2="16" y2="7"/>
+              <line x1="8" y1="11" x2="14" y2="11"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-[13.5px] font-extrabold text-ink dark:text-darkInk truncate">فهرس المواد والفصول الدراسية</h3>
+            <p class="text-[11px] font-semibold text-muted dark:text-darkMuted truncate">الترم الأول • الترم الثاني • الفصول والمحاضرات</p>
+          </div>
+        </div>
+        <div class="w-8 h-8 rounded-full bg-lavenderTint/80 dark:bg-darkElevated text-plum dark:text-[#d8c9ff] flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </div>
+      </button>
+
+      <!-- صفّي التصفية الأفقيين -->
+      <section class="space-y-2.5">
+        <div id="subjectFilterRow" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <div id="typeFilterRow" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </section>
+
+      <!-- شريط المسار النشط للفلاتر الهرمية (Breadcrumb Bar) -->
+      <section id="breadcrumbBar" class="hidden bg-lavenderTint dark:bg-darkElevated border border-plum/20 dark:border-darkBorder rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 min-w-0 text-[11.5px] font-extrabold text-plum dark:text-[#d8c9ff] overflow-x-auto no-scrollbar whitespace-nowrap" id="breadcrumbText"></div>
+        <button onclick="clearHierarchyFilter()" class="shrink-0 px-2.5 py-1 rounded-lg bg-white dark:bg-darkCard text-plum dark:text-[#d8c9ff] text-[11px] font-extrabold border border-appBorder dark:border-darkBorder active:scale-95 transition">
+          مسح الفلتر
+        </button>
+      </section>
+
+      <!-- قائمة بطاقات المحاضرات (تشمل شاشة التحميل Skeleton) -->
+      <section id="cardsContainer" class="space-y-3.5"></section>
+
+    </main>
+
+    <!-- ==================== 3. واجهة المشرفين (Admin Panel + Supabase Auth) ==================== -->
+    <main id="adminView" class="hidden flex-1 px-4 pt-4 pb-28 space-y-4">
+
+      <!-- بطاقة تسجيل دخول المشرف -->
+      <section id="adminLoginBox" class="bg-appCard dark:bg-darkCard border border-appBorder dark:border-darkBorder rounded-[22px] p-5 shadow-[0_8px_25px_rgba(60,42,82,0.06)] space-y-4 mt-2">
+        <div class="text-center space-y-1.5">
+          <div class="w-12 h-12 rounded-2xl bg-lavenderTint dark:bg-darkElevated text-plum dark:text-[#d8c9ff] flex items-center justify-center mx-auto">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <rect x="9" y="11" width="6" height="5" rx="1"/>
+              <path d="M10 11V9a2 2 0 1 1 4 0v2"/>
+            </svg>
+          </div>
+          <h2 class="text-base font-extrabold text-ink dark:text-darkInk">تسجيل دخول المشرفين</h2>
+          <p class="text-xs text-muted dark:text-darkMuted">أدخل بيانات حسابك المعتمد في Supabase لإدارة المحاضرات.</p>
+        </div>
+
+        <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold mb-1 text-muted dark:text-darkMuted">البريد الإلكتروني</label>
+            <input
+              type="email"
+              id="loginEmail"
+              required
+              placeholder="admin@committee.edu"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-appBg dark:bg-darkBg border border-appBorder dark:border-darkBorder text-xs font-medium focus:outline-none focus:border-plum"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1 text-muted dark:text-darkMuted">كلمة المرور</label>
+            <input
+              type="password"
+              id="loginPassword"
+              required
+              placeholder="••••••••"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-appBg dark:bg-darkBg border border-appBorder dark:border-darkBorder text-xs font-medium focus:outline-none focus:border-plum"
+            />
+          </div>
+          <button
+            type="submit"
+            id="btnLoginSubmit"
+            class="w-full py-3 rounded-xl bg-plum hover:bg-plumDark text-white text-xs font-extrabold shadow-sm active:scale-[0.98] transition">
+            تسجيل الدخول
+          </button>
+        </form>
+      </section>
+
+      <!-- لوحة التحكم بعد تسجيل الدخول -->
+      <div id="adminDashboard" class="hidden space-y-4">
+        <!-- ترويسة لوحة المشرف + تصدير JSON + خروج -->
+        <section class="hero-gradient rounded-[22px] p-4 text-white shadow-[0_10px_25px_rgba(60,42,82,0.22)] space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 text-[10.5px] font-bold mb-1">مشرف معتمد</span>
+              <h2 class="text-[15px] font-extrabold truncate" id="adminUserEmail">لوحة إدارة اللجنة العلمية</h2>
+            </div>
+            <button
+              onclick="handleAdminLogout()"
+              class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] font-extrabold shrink-0 active:scale-95 transition">
+              خروج
+            </button>
+          </div>
+
+          <button
+            onclick="exportBackupJSON()"
+            class="w-full py-2 px-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-[11.5px] font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>تصدير نسخة احتياطية (JSON)</span>
+          </button>
+        </section>
+
+        <!-- نموذج رفع محاضرة جديدة -->
+        <section class="bg-appCard dark:bg-darkCard border border-appBorder dark:border-darkBorder rounded-[20px] p-4 shadow-[0_4px_18px_rgba(60,42,82,0.04)] space-y-3.5">
+          <div class="flex items-center gap-2 pb-2 border-b border-appBorder dark:border-darkBorder">
+            <span class="w-1.5 h-5 rounded-full bg-plum"></span>
+            <h3 class="text-sm font-extrabold">رفع محاضرة أو تسجيل صوتي جديد</h3>
+          </div>
+
+          <form id="uploadForm" onsubmit="handleUpload(event)" class="space-y-3">
+            <!-- الترم والمادة -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold mb-1 text-muted dark:text-darkMuted">الترم الدراسي</label>
+                <select id="inpTerm" onchange="onAdminTermChange()" class="w-full px-3 py-2.5 rounded-xl bg-appBg dark:bg-darkBg border border-appBorder dark:border-darkBorder text-xs font-bold focus:outline-none focus:border-plum">
+                  <option value="الترم الأول">الترم الأول</option>
+                  <option value="الترم الثاني">الترم الثاني</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1 text-muted dark:text-darkMuted">المادة الطبية</label>
+                <select id="inpSubject" onchange="onAdminSubjectChange()" class="w-full px-3 py-2.5 rounded-xl bg-appBg dark:bg-darkBg border border-appBorder dark:border-darkBorder text-xs font-bold focus:outline-none focus:border-plum"></select>
+              </div>
+            </div>
+
+            <!-- حقل مادة مخصصة عند اختيار "مادة أخرى" -->
+            <input
+              type="text"
+              id="inpCustomSubject"
+              placeholder="اكتب اسم المادة الجديدة، مثال: Biochemistry"
+              class="hidden w-full px-3.5 py-2.5 rounded-xl bg-appBg dark:bg-darkBg border border-plum/50 text-xs font-medium focus:outline-none focus:border-plum"
+            />
+
+            <!-- الفصل -->
+            <div>
+              <label class="block text-xs font-bold mb-1 text-muted dark:text-darkMuted">الفصل (Chapter)</label>
+              <select id="inpChapterSelect" onchange="onAdminChapterSelectChange()" class="w-full px-3 py-2.5 rounded-xl bg-appBg dark:bg-darkBg border border-appBorder dark:border-darkBorder text-xs font-bold focus:outline-none focus:border-plum"></select>
+              <input
+                type="text"
+                id="inpNewChapter"
+                placeholder="اكتب اسم الفصل الجديد، مثال: الفصل 3: Neoplasia"
+                class="hidden mt-2 w-full px-3.5 py-2.5 rounded-xl bg-appBg dark:bg-darkBg border border-plum/50 text-xs font-medium focus:outline-none focus:border-plum"
+              />
+            </div>
+
+            <!-- عنوان المحاضرة -->
+            <div>
+              <label class="block text-xs font-bold mb-1 text-muted dark:text-darkMuted">عنوان المحاضرة</label>
+              <input
+                type="text"
+                id="inpTitle"
+                required
+                placeholder="مثال: Acute & Chronic Inflammation"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-appBg dark:bg-darkBg border border-appBorder dark:border-darkBorder text-xs font-medium focus:outline-none focus:border-plum"
+              />
+            </div>
+
+            <!-- اسم الدكتور والتصنيف -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold mb-1 text-muted dark:text-darkMuted">اسم الدكتور</label>
+                <input
+                  type="text"
+                  id="inpDoctor"
+                  required
+                  placeholder="مثال: د. أحمد السالم"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-appBg dark:bg-darkBg border border-appBorder dark:border-darkBorder text-xs font-medium focus:outline-none focus:border-plum"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1 text-muted dark:text-darkMuted">التصنيف</label>
+                <select id="inpCategory" class="w-full px-3 py-2.5 rounded-xl bg-appBg dark:bg-darkBg border border-appBorder dark:border-darkBorder text-xs font-bold focus:outline-none focus:border-plum">
+                  <option value="تفريغات">تفريغات</option>
+                  <option value="سلايدات">سلايدات</option>
+                  <option value="ملخصات">ملخصات</option>
+                  <option value="تسجيلات">تسجيلات</option>
+                  <option value="بنوك أسئلة">بنوك أسئلة</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- نوع الملف -->
+            <div>
+              <label class="block text-xs font-bold mb-1 text-muted dark:text-darkMuted">نوع الملف</label>
+              <select id="inpFileExt" class="w-full px-3 py-2.5 rounded-xl bg-appBg dark:bg-darkBg border border-appBorder dark:border-darkBorder text-xs font-bold focus:outline-none focus:border-plum">
+                <option value="pdf">PDF (ملف مقروء)</option>
+                <option value="ppt">PPT (سلايدات)</option>
+                <option value="doc">DOC (مستند وورد)</option>
+                <option value="audio">AUDIO (تسجيل صوتي)</option>
+              </select>
+            </div>
+
+            <!-- رفع مباشر إلى Google Drive أو رابط يدوي -->
+            <div class="space-y-2">
+              <label class="block text-xs font-bold text-muted dark:text-darkMuted">رفع الملف مباشرة إلى Google Drive</label>
+              <div
+                onclick="document.getElementById('inpFile').click()"
+                class="border-2 border-dashed border-appBorder dark:border-darkBorder hover:border-plum rounded-xl p-3 text-center cursor-pointer bg-appBg/70 dark:bg-darkBg/60 transition">
+                <p id="filePickerLabel" class="text-xs font-semibold text-muted dark:text-darkMuted truncate">
+                  اضغط لاختيار ملف PDF / PPT / DOC أو صوتي MP3/M4A
+                </p>
+                <input type="file" id="inpFile" hidden accept=".pdf,.doc,.docx,.ppt,.pptx,.mp3,.wav,.m4a,.ogg" onchange="onFilePicked(this)" />
+              </div>
+
+              <input
+                type="url"
+                id="inpManualUrl"
+                placeholder="أو الصق رابطاً مباشراً للملف (اختياري إذا لم ترفع ملفاً)"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-appBg dark:bg-darkBg border border-appBorder dark:border-darkBorder text-xs font-medium focus:outline-none focus:border-plum"
+              />
+
+              <!-- مؤشر حالة الرفع -->
+              <div id="uploadProgressWrap" class="hidden p-3 rounded-xl bg-lavenderTint/70 dark:bg-darkElevated border border-plum/20 flex items-center gap-2.5">
+                <svg class="w-4 h-4 animate-spin text-plum dark:text-[#d8c9ff] shrink-0" viewBox="0 0 24 24" fill="none">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                </svg>
+                <span id="uploadStatusText" class="text-xs font-bold text-plum dark:text-[#d8c9ff]">جاري رفع الملف إلى Google Drive...</span>
+              </div>
+            </div>
+
+            <!-- الملخص مع قالب سريع -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-bold text-muted dark:text-darkMuted">ملخص المحاضرة والملاحظات</label>
+                <button
+                  type="button"
+                  onclick="insertSummaryTemplate()"
+                  class="px-2.5 py-1 rounded-lg bg-lavenderTint dark:bg-darkElevated text-plum dark:text-[#d8c9ff] text-[11px] font-extrabold active:scale-95 transition">
+                  قالب ملخص سريع
+                </button>
+              </div>
+              <textarea
+                id="inpSummary"
+                rows="3"
+                placeholder="اكتب أبرز النقاط أو ملخص المحاضرة..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-appBg dark:bg-darkBg border border-appBorder dark:border-darkBorder text-xs leading-relaxed focus:outline-none focus:border-plum resize-none"></textarea>
+            </div>
+
+            <button
+              type="submit"
+              id="btnPublishSubmit"
+              class="w-full py-3 rounded-xl bg-plum hover:bg-plumDark text-white text-xs font-extrabold shadow-sm active:scale-[0.98] transition">
+              نشر المحاضرة في البوابة
+            </button>
+          </form>
+        </section>
+
+        <!-- قائمة المحاضرات المنشورة -->
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs font-extrabold text-muted dark:text-darkMuted">المحاضرات المنشورة في الأرشيف</h3>
+            <span id="adminTotalBadge" class="text-[11px] font-bold text-plum dark:text-[#d8c9ff]">0 ملف</span>
+          </div>
+          <div id="adminFilesList" class="space-y-2.5"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ==================== 4. المشغل الصوتي العائم (Floating Audio Player) ==================== -->
+    <div id="floatingPlayer" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[456px] z-40 bg-appCard/95 dark:bg-darkCard/95 backdrop-blur-md border border-plum/25 dark:border-darkBorder rounded-[20px] p-3 shadow-[0_12px_32px_rgba(60,42,82,0.22)] space-y-2">
+      <div class="flex items-center gap-2.5">
+        <button onclick="togglePlayPause()" id="floatPlayBtn" class="w-10 h-10 rounded-[13px] bg-plum text-white flex items-center justify-center shrink-0 active:scale-95 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </button>
+
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <p id="floatTitle" class="text-xs font-extrabold text-ink dark:text-darkInk truncate" dir="auto">عنوان التسجيل</p>
+            <span id="floatTime" class="text-[10px] font-mono font-bold text-muted dark:text-darkMuted shrink-0">00:00 / 00:00</span>
+          </div>
+          <input type="range" id="floatSlider" min="0" max="100" value="0" oninput="seekAudio(this.value)" class="audio-slider w-full mt-1" />
+        </div>
+
+        <button onclick="cycleSpeed()" id="floatSpeedBtn" class="px-2 py-1 rounded-lg bg-lavenderTint dark:bg-darkElevated text-plum dark:text-[#d8c9ff] text-[11px] font-extrabold shrink-0">1x</button>
+
+        <button onclick="closeFloatingPlayer()" aria-label="إغلاق المشغل" class="w-7 h-7 rounded-full bg-appBg dark:bg-darkElevated text-muted dark:text-darkMuted flex items-center justify-center shrink-0">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- شريط بديل للفتح في Google Drive في حال حظر المتصفح البث المباشر -->
+      <div id="audioFallbackBar" class="hidden pt-1.5 border-t border-appBorder/70 dark:border-darkBorder/70 flex items-center justify-between gap-2 text-[11px]">
+        <span class="text-muted dark:text-darkMuted font-semibold">تعذر البث المباشر في المتصفح؟</span>
+        <a id="audioFallbackLink" href="#" target="_blank" rel="noopener noreferrer" class="font-extrabold text-plum dark:text-[#d8c9ff] underline">
+          تشغيل في Google Drive
+        </a>
+      </div>
+    </div>
+
+    <!-- ==================== 5. نافذة الفهرس التفصيلي (Syllabus Index Modal) ==================== -->
+    <div id="indexBackdrop" onclick="closeIndexOnBackdrop(event)" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-end justify-center opacity-0">
+      <div id="indexSheet" class="modal-sheet w-full max-w-[480px] h-[90vh] bg-appBg dark:bg-darkBg rounded-t-[28px] shadow-2xl border-t border-appBorder dark:border-darkBorder translate-y-full flex flex-col overflow-hidden">
+
+        <div class="shrink-0 bg-appCard dark:bg-darkCard px-4 pt-3 pb-3.5 border-b border-appBorder dark:border-darkBorder space-y-3">
+          <div class="w-10 h-1.5 rounded-full bg-appBorder dark:bg-darkBorder mx-auto"></div>
+
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-[15.5px] font-extrabold text-ink dark:text-darkInk">فهرس المواد والفصول</h2>
+              <p class="text-[11px] font-semibold text-muted dark:text-darkMuted">الترم ← المادة ← الفصل ← المحاضرات</p>
+            </div>
+            <button onclick="closeDetailedIndex()" aria-label="إغلاق الفهرس" class="w-8 h-8 rounded-full bg-appBg dark:bg-darkElevated flex items-center justify-center text-muted dark:text-darkMuted">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="relative">
+            <input
+              type="text"
+              id="indexSearchInput"
+              oninput="renderDetailedIndex()"
+              placeholder="ابحث عن مادة، فصل، أو محاضرة..."
+              class="w-full py-2.5 pr-4 pl-10 rounded-xl bg-appBg dark:bg-darkBg border border-appBorder dark:border-darkBorder text-xs font-medium focus:outline-none focus:border-plum"
+            />
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted dark:text-darkMuted pointer-events-none">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 bg-appBg dark:bg-darkBg p-1 rounded-2xl border border-appBorder dark:border-darkBorder">
+            <button
+              id="tabTerm1"
+              onclick="switchIndexTerm('الترم الأول')"
+              class="py-2 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition bg-plum text-white shadow-xs">
+              <span>الترم الأول</span>
+              <span id="badgeTerm1" class="px-1.5 py-0.5 rounded-md bg-white/20 text-[10px]">0</span>
+            </button>
+            <button
+              id="tabTerm2"
+              onclick="switchIndexTerm('الترم الثاني')"
+              class="py-2 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition text-muted dark:text-darkMuted">
+              <span>الترم الثاني</span>
+              <span id="badgeTerm2" class="px-1.5 py-0.5 rounded-md bg-lavenderTint dark:bg-darkElevated text-plum dark:text-[#d8c9ff] text-[10px]">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="indexAccordionBody" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 6. نافذة المعاينة والملخص (Preview Bottom Sheet) ==================== -->
+    <div id="previewBackdrop" onclick="closePreviewOnBackdrop(event)" class="modal-backdrop hidden fixed inset-0 z-[60] bg-black/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0">
+      <div id="previewSheet" class="modal-sheet w-full max-w-[480px] bg-appCard dark:bg-darkCard rounded-t-[26px] sm:rounded-[26px] p-5 pb-6 shadow-2xl border-t sm:border border-appBorder dark:border-darkBorder translate-y-full sm:translate-y-4 max-h-[86vh] flex flex-col">
+        <div class="w-10 h-1.5 rounded-full bg-appBorder dark:bg-darkBorder mx-auto mb-3.5 sm:hidden shrink-0"></div>
+
+        <div class="flex items-start justify-between gap-3 mb-3 shrink-0">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+              <span id="prevTerm" class="px-2 py-0.5 rounded-full bg-plum/10 dark:bg-plum/30 text-plum dark:text-[#d8c9ff] text-[10.5px] font-extrabold">الترم الأول</span>
+              <span id="prevSubject" class="px-2 py-0.5 rounded-full bg-lavenderTint dark:bg-darkElevated text-plum dark:text-[#d8c9ff] text-[10.5px] font-bold">Subject</span>
+              <span id="prevCategory" class="px-2 py-0.5 rounded-full bg-appBg dark:bg-darkBg text-muted dark:text-darkMuted text-[10.5px] font-bold">التصنيف</span>
+            </div>
+            <h3 id="prevTitle" class="text-[15px] font-extrabold text-ink dark:text-darkInk leading-snug" dir="auto">Title</h3>
+            <p id="prevChapter" class="text-[11.5px] font-bold text-plum dark:text-[#d8c9ff] mt-1">الفصل</p>
+            <p id="prevMeta" class="text-[11px] text-muted dark:text-darkMuted mt-0.5">د. الاسم • التاريخ</p>
+          </div>
+          <button onclick="closePreviewModal()" aria-label="إغلاق المعاينة" class="w-8 h-8 rounded-full bg-appBg dark:bg-darkElevated flex items-center justify-center text-muted dark:text-darkMuted shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="prevAudioBox" class="hidden mb-3 p-3 rounded-2xl bg-lavenderTint/70 dark:bg-darkElevated border border-appBorder dark:border-darkBorder flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs font-extrabold text-plum dark:text-[#d8c9ff]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+            </svg>
+            <span>تسجيل صوتي للمحاضرة</span>
+          </div>
+          <button id="prevPlayAudioBtn" class="px-3.5 py-1.5 rounded-xl bg-plum text-white text-xs font-extrabold active:scale-95 transition">
+            تشغيل الصوت
+          </button>
+        </div>
+
+        <div class="overflow-y-auto no-scrollbar bg-appBg dark:bg-darkBg border border-appBorder dark:border-darkBorder rounded-2xl p-4 mb-4">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1.5 text-plum dark:text-[#d8c9ff] text-xs font-extrabold">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/>
+              </svg>
+              <span>ملخص المحاضرة</span>
+            </div>
+            <button onclick="copyPreviewSummary()" class="px-2.5 py-1 rounded-lg bg-appCard dark:bg-darkCard border border-appBorder dark:border-darkBorder text-[11px] font-bold text-plum dark:text-[#d8c9ff] active:scale-95 transition">
+              نسخ الملخص
+            </button>
+          </div>
+          <p id="prevSummary" class="text-[12.5px] leading-6 text-ink/90 dark:text-darkInk/90 whitespace-pre-line"></p>
+        </div>
+
+        <button id="prevDownloadBtn" class="w-full py-3 rounded-xl bg-plum hover:bg-plumDark text-white text-xs font-extrabold flex items-center justify-center gap-2 active:scale-[0.98] transition shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>تنزيل مباشر</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 7. نافذة تأكيد الحذف (Custom Confirm Modal) ==================== -->
+    <div id="deleteConfirmModal" class="hidden fixed inset-0 z-[70] bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+      <div class="w-full max-w-[340px] bg-appCard dark:bg-darkCard border border-appBorder dark:border-darkBorder rounded-[22px] p-5 shadow-2xl space-y-4 text-center">
+        <div class="w-11 h-11 rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            <path d="M10 11v6"/>
+            <path d="M14 11v6"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-sm font-extrabold text-ink dark:text-darkInk">تأكيد حذف المحاضرة</h3>
+          <p id="deleteConfirmText" class="text-xs text-muted dark:text-darkMuted mt-1 leading-relaxed">هل أنت متأكد من حذف هذه المحاضرة من قاعدة البيانات؟</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="closeDeleteModal()" class="py-2.5 rounded-xl bg-appBg dark:bg-darkElevated text-ink dark:text-darkInk text-xs font-extrabold active:scale-95 transition">إلغاء</button>
+          <button onclick="confirmDeleteLecture()" id="btnConfirmDelete" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold active:scale-95 transition">نعم، احذف</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 8. إشعار Toast ==================== -->
+    <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[80] px-4 py-2.5 rounded-2xl bg-plumDark dark:bg-[#d8c9ff] text-white dark:text-darkBg text-xs font-extrabold shadow-xl whitespace-nowrap max-w-[90vw] truncate">
+      تمت العملية بنجاح
+    </div>
+
+  </div>
+
+  <!-- عنصر الصوت الحقيقي -->
+  <audio id="realAudioEl" class="hidden"></audio>
+
+  <script>
+    // =========================================================================
+    // 1. إعدادات الإنتاج الحقيقية (Supabase + Google Drive Apps Script)
+    // =========================================================================
+    const CONFIG = {
+      SUPABASE_URL: "https://mnhuxevgjooayzglwiqv.supabase.co",
+      SUPABASE_ANON_KEY: "sb_publishable_rqP0TjcBpULJX1C3J19PPA_XBZkppVi",
+      DRIVE_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxlab8-cJrDXLDzAF-aZ__U5r_M7ixJmocKDszKuo0rHYGpVuT5Zmwr8lHsMVsKNOPA/exec",
+      DRIVE_SECRET_KEY: "SciPortal_B42_2026"
+    };
+
+    const supabaseClient = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+
+    // =========================================================================
+    // 2. المواد الافتراضية والفئات وحالة التطبيق
+    // =========================================================================
+    const DEFAULT_SUBJECTS = [
+      { id: "Pathology", term: "الترم الأول", ar: "علم الأمراض", chapters: ["الفصل 1: Cell Injury & Adaptation", "الفصل 2: Inflammation & Repair"] },
+      { id: "Pharmacology", term: "الترم الأول", ar: "علم الأدوية", chapters: ["الفصل 1: General Pharmacology", "الفصل 2: Autonomic Nervous System"] },
+      { id: "Microbiology", term: "الترم الأول", ar: "الأحياء الدقيقة", chapters: ["الفصل 1: General Bacteriology", "الفصل 2: Gram-Positive Cocci"] },
+      { id: "Parasitology", term: "الترم الثاني", ar: "علم الطفيليات", chapters: ["الفصل 1: Medical Protozoology", "الفصل 2: Helminthology"] },
+      { id: "Immunology", term: "الترم الثاني", ar: "علم المناعة", chapters: ["الفصل 1: Innate & Adaptive Immunity", "الفصل 2: Hypersensitivity"] },
+      { id: "Internal Medicine", term: "الترم الثاني", ar: "الباطنة", chapters: ["الفصل 1: Clinical History", "الفصل 2: Cardiology Basics"] }
+    ];
+
+    const CATEGORIES = ["الكل", "تفريغات", "سلايدات", "ملخصات", "تسجيلات", "بنوك أسئلة"];
+    const THEME_KEY = "sci_portal_b42_theme";
+
+    let lectures = [];
+    let isLoading = true;
+    let currentRole = "student";
+    let adminUser = null;
+    let pendingDeleteId = null;
+
+    let filterTerm = null;
+    let filterSubject = null;
+    let filterChapter = null;
+    let filterCategory = "الكل";
+
+    let activeIndexTerm = "الترم الأول";
+    let expandedSubjects = { Pathology: true, Parasitology: true };
+    let expandedChapters = {};
+    let currentPreviewItem = null;
+
+    // حالة المشغل الصوتي العائم
+    const SPEEDS = [1, 1.25, 1.5, 2];
+    let speedIdx = 0;
+    let activeAudioId = null;
+    let isAudioPlaying = false;
+    const realAudio = document.getElementById("realAudioEl");
+
+    // =========================================================================
+    // 3. دوال مساعدة
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatArabicDate(isoStr) {
+      try {
+        const d = new Date(isoStr || Date.now());
+        return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
+      } catch (e) {
+        return "";
+      }
+    }
+
+    // دمج المواد الافتراضية مع أي مواد جديدة أضيفت في قاعدة البيانات
+    function getAllSubjects() {
+      const map = new Map();
+      DEFAULT_SUBJECTS.forEach(s => map.set(s.id, { ...s, chapters: [...s.chapters] }));
+      lectures.forEach(l => {
+        if (!l.subject) return;
+        if (!map.has(l.subject)) {
+          map.set(l.subject, { id: l.subject, term: l.term || "الترم الأول", ar: "", chapters: [] });
+        }
+        const sub = map.get(l.subject);
+        if (l.chapter && !sub.chapters.includes(l.chapter)) {
+          sub.chapters.push(l.chapter);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    // =========================================================================
+    // 4. جلب المحاضرات من Supabase + شاشة التحميل Skeleton
+    // =========================================================================
+    function renderLoadingSkeleton() {
+      document.getElementById("cardsContainer").innerHTML = Array.from({ length: 3 }).map(() => `
+        <div class="bg-appCard dark:bg-darkCard border border-appBorder dark:border-darkBorder rounded-[20px] p-4 space-y-3 animate-pulse">
+          <div class="flex items-center justify-between">
+            <div class="w-11 h-11 rounded-[14px] bg-lavenderTint dark:bg-darkElevated"></div>
+            <div class="flex gap-1.5">
+              <div class="w-16 h-5 rounded-full bg-lavenderTint dark:bg-darkElevated"></div>
+              <div class="w-14 h-5 rounded-full bg-appBg dark:bg-darkBg"></div>
+            </div>
+          </div>
+          <div class="h-4 w-3/4 rounded-md bg-lavenderTint dark:bg-darkElevated"></div>
+          <div class="h-3 w-1/2 rounded-md bg-appBg dark:bg-darkBg"></div>
+          <div class="flex gap-2 pt-2">
+            <div class="h-9 flex-1 rounded-[13px] bg-lavenderTint dark:bg-darkElevated"></div>
+            <div class="h-9 w-24 rounded-[13px] bg-appBg dark:bg-darkBg"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function fetchLectures() {
+      isLoading = true;
+      renderLoadingSkeleton();
+      try {
+        const { data, error } = await supabaseClient
+          .from("lectures")
+          .select("*")
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+        lectures = data || [];
+      } catch (err) {
+        showToast("تعذر تحميل المحاضرات: " + err.message);
+        lectures = [];
+      } finally {
+        isLoading = false;
+        renderFilterRows();
+        renderLibrary();
+        if (currentRole === "admin" && adminUser) renderAdminList();
+      }
+    }
+
+    // =========================================================================
+    // 5. مصادقة المشرفين (Supabase Auth)
+    // =========================================================================
+    async function checkAdminSession() {
+      try {
+        const { data } = await supabaseClient.auth.getSession();
+        adminUser = data && data.session ? data.session.user : null;
+      } catch (e) {
+        adminUser = null;
+      }
+      updateAdminAuthUI();
+    }
+
+    function updateAdminAuthUI() {
+      const loginBox = document.getElementById("adminLoginBox");
+      const dashboard = document.getElementById("adminDashboard");
+
+      if (adminUser) {
+        loginBox.classList.add("hidden");
+        dashboard.classList.remove("hidden");
+        document.getElementById("adminUserEmail").textContent = adminUser.email || "مشرف اللجنة العلمية";
+        initAdminFormSelectors();
+        renderAdminList();
+      } else {
+        loginBox.classList.remove("hidden");
+        dashboard.classList.add("hidden");
+      }
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const btn = document.getElementById("btnLoginSubmit");
+
+      btn.disabled = true;
+      btn.textContent = "جاري التحقق...";
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        adminUser = data.user;
+        updateAdminAuthUI();
+        showToast("مرحباً بك في لوحة المشرفين");
+      } catch (err) {
+        showToast("بيانات الدخول غير صحيحة أو الحساب غير مفعل");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "تسجيل الدخول";
+      }
+    }
+
+    async function handleAdminLogout() {
+      await supabaseClient.auth.signOut();
+      adminUser = null;
+      updateAdminAuthUI();
+      showToast("تم تسجيل الخروج بنجاح");
+    }
+
+    // =========================================================================
+    // 6. الرفع المباشر إلى Google Drive (بدون CORS Preflight) + الحفظ في Supabase
+    // =========================================================================
+    function uploadToGoogleDrive(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const base64Data = reader.result.split(",")[1];
+            const res = await fetch(CONFIG.DRIVE_SCRIPT_URL, {
+              method: "POST",
+              headers: {
+                "Content-Type": "text/plain;charset=utf-8"
+              },
+              body: JSON.stringify({
+                secret: CONFIG.DRIVE_SECRET_KEY,
+                fileName: file.name,
+                mimeType: file.type || "application/octet-stream",
+                fileData: base64Data
+              })
+            });
+            const result = await res.json();
+            if (result.status === "success") {
+              resolve(result);
+            } else {
+              reject(new Error(result.message || "فشل الرفع إلى Google Drive"));
+            }
+          } catch (err) {
+            reject(err);
+          }
+        };
+        reader.onerror = () => reject(new Error("تعذر قراءة الملف من جهازك"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleUpload(e) {
+      e.preventDefault();
+      const term = document.getElementById("inpTerm").value;
+      const subSel = document.getElementById("inpSubject").value;
+      const subject = subSel === "__custom__" ? document.getElementById("inpCustomSubject").value.trim() : subSel;
+      const chapSel = document.getElementById("inpChapterSelect").value;
+      const chapter = chapSel === "__new__" ? document.getElementById("inpNewChapter").value.trim() : chapSel;
+      const title = document.getElementById("inpTitle").value.trim();
+      const doctor = document.getElementById("inpDoctor").value.trim();
+      const category = document.getElementById("inpCategory").value;
+      const file_ext = document.getElementById("inpFileExt").value;
+      const summary = document.getElementById("inpSummary").value.trim() || "تم رفع هذا المحتوى عبر بوابة اللجنة العلمية.";
+      const manualUrl = document.getElementById("inpManualUrl").value.trim();
+      const fileInput = document.getElementById("inpFile");
+
+      if (!fileInput.files[0] && !manualUrl) {
+        showToast("يرجى اختيار ملف للرفع أو لصق رابط مباشر");
+        return;
+      }
+
+      const btn = document.getElementById("btnPublishSubmit");
+      const progWrap = document.getElementById("uploadProgressWrap");
+      const progTxt = document.getElementById("uploadStatusText");
+
+      btn.disabled = true;
+      btn.textContent = "جاري المعالجة...";
+      progWrap.classList.remove("hidden");
+
+      try {
+        let file_url = manualUrl;
+
+        if (fileInput.files && fileInput.files[0]) {
+          progTxt.textContent = "جاري رفع الملف إلى Google Drive... ثم الحفظ في قاعدة البيانات...";
+          const driveRes = await uploadToGoogleDrive(fileInput.files[0]);
+          file_url = driveRes.downloadUrl || driveRes.viewUrl;
+        } else {
+          progTxt.textContent = "جاري الحفظ في قاعدة البيانات...";
+        }
+
+        const payload = {
+          term,
+          subject,
+          chapter,
+          title,
+          doctor,
+          category,
+          file_ext,
+          file_url,
+          summary,
+          uploaded_by: adminUser ? adminUser.email.split("@")[0] : "اللجنة العلمية"
+        };
+
+        const { error } = await supabaseClient.from("lectures").insert([payload]);
+        if (error) throw error;
+
+        e.target.reset();
+        document.getElementById("filePickerLabel").textContent = "اضغط لاختيار ملف PDF / PPT / DOC أو صوتي MP3/M4A";
+        initAdminFormSelectors();
+        await fetchLectures();
+        showToast("تم نشر المحاضرة بنجاح!");
+      } catch (err) {
+        showToast("حدث خطأ: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "نشر المحاضرة في البوابة";
+        progWrap.classList.add("hidden");
+      }
+    }
+
+    // نافذة تأكيد الحذف المخصصة (بدون confirm())
+    function requestDeleteLecture(id, title) {
+      pendingDeleteId = id;
+      document.getElementById("deleteConfirmText").textContent = `هل أنت متأكد من حذف "${title}" من قاعدة البيانات؟`;
+      document.getElementById("deleteConfirmModal").classList.remove("hidden");
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      document.getElementById("deleteConfirmModal").classList.add("hidden");
+    }
+
+    async function confirmDeleteLecture() {
+      if (!pendingDeleteId) return;
+      const id = pendingDeleteId;
+      const btn = document.getElementById("btnConfirmDelete");
+      btn.disabled = true;
+      btn.textContent = "جاري الحذف...";
+
+      try {
+        if (activeAudioId === id) closeFloatingPlayer();
+        const { error } = await supabaseClient.from("lectures").delete().eq("id", id);
+        if (error) throw error;
+        closeDeleteModal();
+        await fetchLectures();
+        showToast("تم حذف المحاضرة بنجاح");
+      } catch (err) {
+        showToast("تعذر الحذف: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "نعم، احذف";
+      }
+    }
+
+    function exportBackupJSON() {
+      const dataStr = JSON.stringify(lectures, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `scientific_portal_b42_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم تنزيل النسخة الاحتياطية (JSON)");
+    }
+
+    // =========================================================================
+    // 7. الوضع الليلي والتبديل بين واجهة الطلاب والمشرفين
+    // =========================================================================
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      try {
+        localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+      } catch (e) {}
+    }
+
+    function switchRole(role) {
+      currentRole = role;
+      const isStudent = role === "student";
+      document.getElementById("studentView").classList.toggle("hidden", !isStudent);
+      document.getElementById("adminView").classList.toggle("hidden", isStudent);
+
+      const btnS = document.getElementById("btnRoleStudent");
+      const btnA = document.getElementById("btnRoleAdmin");
+      if (isStudent) {
+        btnS.className = "px-3 py-1.5 rounded-full flex items-center justify-center transition-all duration-200 bg-plum text-white shadow-xs";
+        btnA.className = "px-3 py-1.5 rounded-full flex items-center justify-center transition-all duration-200 text-muted dark:text-darkMuted";
+      } else {
+        btnA.className = "px-3 py-1.5 rounded-full flex items-center justify-center transition-all duration-200 bg-plum text-white shadow-xs";
+        btnS.className = "px-3 py-1.5 rounded-full flex items-center justify-center transition-all duration-200 text-muted dark:text-darkMuted";
+        updateAdminAuthUI();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // 8. رسم الفلاتر وبطاقات المحاضرات
+    // =========================================================================
+    function getFileIconHtml(ext) {
+      if (ext === "doc") {
+        return `<div class="w-11 h-11 rounded-[14px] bg-[#eaf2ff] dark:bg-blue-500/15 text-[#2563eb] dark:text-blue-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>`;
+      }
+      if (ext === "ppt") {
+        return `<div class="w-11 h-11 rounded-[14px] bg-[#fff2e6] dark:bg-orange-500/15 text-[#ea580c] dark:text-orange-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 17v-5h2.5a1.5 1.5 0 0 1 0 3H9"/></svg>
+        </div>`;
+      }
+      if (ext === "audio") {
+        return `<div class="w-11 h-11 rounded-[14px] bg-[#e0f2fe] dark:bg-cyan-500/15 text-[#0284c7] dark:text-cyan-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+        </div>`;
+      }
+      return `<div class="w-11 h-11 rounded-[14px] bg-[#feecef] dark:bg-rose-500/15 text-[#e11d48] dark:text-rose-400 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/></svg>
+      </div>`;
+    }
+
+    function renderFilterRows() {
+      const allSubs = getAllSubjects();
+      document.getElementById("subjectFilterRow").innerHTML = allSubs.map(s => {
+        const active = filterSubject === s.id;
+        const safeId = escapeHtml(s.id).replace(/'/g, "\\'");
+        return `<button onclick="toggleQuickSubject('${safeId}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-[11.5px] font-bold border transition active:scale-95 ${
+          active
+            ? "bg-plum text-white border-plum shadow-xs"
+            : "bg-appCard dark:bg-darkCard text-ink dark:text-darkInk border-appBorder dark:border-darkBorder"
+        }">${escapeHtml(s.id)}</button>`;
+      }).join("");
+
+      document.getElementById("typeFilterRow").innerHTML = CATEGORIES.map(c => {
+        const active = filterCategory === c;
+        return `<button onclick="setCategoryFilter('${c}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-[11.5px] font-bold transition active:scale-95 ${
+          active
+            ? "bg-lavenderTint dark:bg-plum text-plum dark:text-white border border-plum/25"
+            : "bg-appCard dark:bg-darkCard text-muted dark:text-darkMuted border border-appBorder dark:border-darkBorder"
+        }">${c}</button>`;
+      }).join("");
+    }
+
+    function toggleQuickSubject(subId) {
+      if (filterSubject === subId && !filterChapter) {
+        filterSubject = null;
+        filterTerm = null;
+      } else {
+        const subObj = getAllSubjects().find(s => s.id === subId);
+        filterSubject = subId;
+        filterTerm = subObj ? subObj.term : null;
+        filterChapter = null;
+      }
+      renderFilterRows();
+      renderBreadcrumb();
+      renderLibrary();
+    }
+
+    function setCategoryFilter(cat) {
+      filterCategory = cat;
+      renderFilterRows();
+      renderLibrary();
+    }
+
+    function clearHierarchyFilter() {
+      filterTerm = null;
+      filterSubject = null;
+      filterChapter = null;
+      renderFilterRows();
+      renderBreadcrumb();
+      renderLibrary();
+    }
+
+    function renderBreadcrumb() {
+      const bar = document.getElementById("breadcrumbBar");
+      const textEl = document.getElementById("breadcrumbText");
+      if (!filterTerm && !filterSubject && !filterChapter) {
+        bar.classList.add("hidden");
+        return;
+      }
+      const parts = [];
+      if (filterTerm) parts.push(filterTerm);
+      if (filterSubject) parts.push(filterSubject);
+      if (filterChapter) parts.push(filterChapter);
+      textEl.innerHTML = parts.map(p => `<span>${escapeHtml(p)}</span>`).join(`<span class="opacity-50 mx-0.5">←</span>`);
+      bar.classList.remove("hidden");
+    }
+
+    function renderLibrary() {
+      if (isLoading) return;
+      document.getElementById("heroTotalFiles").textContent = lectures.length;
+      document.getElementById("heroTotalSubjects").textContent = getAllSubjects().length;
+
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+
+      const filtered = lectures.filter(item => {
+        const matchTerm = !filterTerm || item.term === filterTerm;
+        const matchSub = !filterSubject || item.subject === filterSubject;
+        const matchChap = !filterChapter || item.chapter === filterChapter;
+        const matchCat = filterCategory === "الكل" || item.category === filterCategory;
+        const matchQ =
+          !q ||
+          (item.title || "").toLowerCase().includes(q) ||
+          (item.doctor || "").toLowerCase().includes(q) ||
+          (item.subject || "").toLowerCase().includes(q) ||
+          (item.chapter || "").toLowerCase().includes(q);
+        return matchTerm && matchSub && matchChap && matchCat && matchQ;
+      });
+
+      const container = document.getElementById("cardsContainer");
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-appCard dark:bg-darkCard border border-appBorder dark:border-darkBorder rounded-[22px] p-8 text-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-lavenderTint dark:bg-darkElevated text-plum dark:text-[#d8c9ff] flex items-center justify-center mx-auto">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+            </div>
+            <p class="text-sm font-extrabold text-ink dark:text-darkInk">${lectures.length === 0 ? "الأرشيف فارغ حالياً" : "لا توجد نتائج مطابقة"}</p>
+            <p class="text-xs text-muted dark:text-darkMuted">${lectures.length === 0 ? "يمكن لمشرفي اللجنة العلمية رفع أول محاضرة من لوحة المشرفين." : "جرب تغيير كلمات البحث أو مسح الفلاتر النشطة."}</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const isAudio = item.file_ext === "audio" || item.category === "تسجيلات";
+        const isPlayingThis = activeAudioId === item.id && isAudioPlaying;
+        return `
+          <article class="bg-appCard dark:bg-darkCard border border-appBorder dark:border-darkBorder rounded-[20px] p-4 shadow-[0_4px_18px_rgba(60,42,82,0.04)]">
+            <div class="flex items-start justify-between gap-3">
+              ${getFileIconHtml(item.file_ext)}
+              <div class="flex flex-wrap items-center justify-end gap-1.5">
+                <span class="px-2.5 py-1 rounded-full bg-lavenderTint dark:bg-darkElevated text-plum dark:text-[#d8c9ff] text-[11px] font-bold">
+                  ${escapeHtml(item.subject)}
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-appBg dark:bg-darkBg text-muted dark:text-darkMuted text-[11px] font-bold">
+                  ${escapeHtml(item.category)}
+                </span>
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <h3 class="text-[14.5px] font-extrabold text-ink dark:text-darkInk leading-snug" dir="auto">
+                ${escapeHtml(item.title)}
+              </h3>
+              <p class="text-[11.5px] font-semibold text-plum dark:text-[#d8c9ff] mt-1">
+                ${escapeHtml(item.term)} • ${escapeHtml(item.chapter)}
+              </p>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-appBorder/70 dark:border-darkBorder/70 flex items-end justify-between gap-2 text-[11px] text-muted dark:text-darkMuted">
+              <div class="space-y-1">
+                <div class="flex items-center gap-1.5 font-semibold text-ink/85 dark:text-darkInk/85">
+                  <svg class="w-3.5 h-3.5 text-plum dark:text-[#d8c9ff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <span>${escapeHtml(item.doctor || "اللجنة العلمية")}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <span>${formatArabicDate(item.created_at)}</span>
+                </div>
+              </div>
+              <span class="text-[10.5px] opacity-80 truncate max-w-[130px]">بواسطة ${escapeHtml(item.uploaded_by || "اللجنة")}</span>
+            </div>
+
+            <div class="mt-3.5 flex items-center gap-2.5">
+              <button
+                onclick="${isAudio ? `playAudioItem(${item.id})` : `downloadItem(${item.id})`}"
+                class="flex-1 py-2.5 px-3 rounded-[13px] bg-plum hover:bg-plumDark text-white text-[12px] font-extrabold flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
+                ${
+                  isAudio
+                    ? `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>${isPlayingThis ? "قيد التشغيل..." : "تشغيل الصوت"}</span>`
+                    : `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>تنزيل مباشر</span>`
+                }
+              </button>
+              <button
+                onclick="openPreviewModal(${item.id})"
+                class="py-2.5 px-4 rounded-[13px] bg-appBg dark:bg-darkElevated border border-appBorder dark:border-darkBorder text-plum dark:text-[#d8c9ff] text-[12px] font-extrabold flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>معاينة</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 9. الفهرس التفصيلي الهرمي (الترم ← المادة ← الفصل ← المحاضرات)
+    // =========================================================================
+    function openDetailedIndex() {
+      renderDetailedIndex();
+      const backdrop = document.getElementById("indexBackdrop");
+      const sheet = document.getElementById("indexSheet");
+      backdrop.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        backdrop.classList.remove("opacity-0");
+        sheet.classList.remove("translate-y-full");
+      });
+    }
+
+    function closeDetailedIndex() {
+      const backdrop = document.getElementById("indexBackdrop");
+      const sheet = document.getElementById("indexSheet");
+      backdrop.classList.add("opacity-0");
+      sheet.classList.add("translate-y-full");
+      setTimeout(() => backdrop.classList.add("hidden"), 260);
+    }
+
+    function closeIndexOnBackdrop(e) {
+      if (e.target.id === "indexBackdrop") closeDetailedIndex();
+    }
+
+    function switchIndexTerm(termName) {
+      activeIndexTerm = termName;
+      const t1 = document.getElementById("tabTerm1");
+      const t2 = document.getElementById("tabTerm2");
+      const b1 = document.getElementById("badgeTerm1");
+      const b2 = document.getElementById("badgeTerm2");
+
+      if (termName === "الترم الأول") {
+        t1.className = "py-2 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition bg-plum text-white shadow-xs";
+        t2.className = "py-2 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition text-muted dark:text-darkMuted";
+        b1.className = "px-1.5 py-0.5 rounded-md bg-white/20 text-[10px]";
+        b2.className = "px-1.5 py-0.5 rounded-md bg-lavenderTint dark:bg-darkElevated text-plum dark:text-[#d8c9ff] text-[10px]";
+      } else {
+        t2.className = "py-2 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition bg-plum text-white shadow-xs";
+        t1.className = "py-2 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition text-muted dark:text-darkMuted";
+        b2.className = "px-1.5 py-0.5 rounded-md bg-white/20 text-[10px]";
+        b1.className = "px-1.5 py-0.5 rounded-md bg-lavenderTint dark:bg-darkElevated text-plum dark:text-[#d8c9ff] text-[10px]";
+      }
+      renderDetailedIndex();
+    }
+
+    function toggleIndexSubject(subId) {
+      expandedSubjects[subId] = !expandedSubjects[subId];
+      renderDetailedIndex();
+    }
+
+    function toggleIndexChapter(key) {
+      expandedChapters[key] = !expandedChapters[key];
+      renderDetailedIndex();
+    }
+
+    function applyIndexFilter(term, subject, chapter) {
+      filterTerm = term;
+      filterSubject = subject;
+      filterChapter = chapter;
+      closeDetailedIndex();
+      if (currentRole !== "student") switchRole("student");
+      renderFilterRows();
+      renderBreadcrumb();
+      renderLibrary();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderDetailedIndex() {
+      const t1Count = lectures.filter(l => l.term === "الترم الأول").length;
+      const t2Count = lectures.filter(l => l.term === "الترم الثاني").length;
+      document.getElementById("badgeTerm1").textContent = `${t1Count}`;
+      document.getElementById("badgeTerm2").textContent = `${t2Count}`;
+
+      const q = (document.getElementById("indexSearchInput").value || "").trim().toLowerCase();
+      const termSubjects = getAllSubjects().filter(s => s.term === activeIndexTerm);
+      const body = document.getElementById("indexAccordionBody");
+
+      let html = "";
+
+      termSubjects.forEach(sub => {
+        const subLectures = lectures.filter(l => l.subject === sub.id && l.term === activeIndexTerm);
+        const subMatchesQ = !q || sub.id.toLowerCase().includes(q) || (sub.ar || "").toLowerCase().includes(q);
+
+        const chaptersData = sub.chapters.map((chapName, idx) => {
+          const chapLectures = subLectures.filter(l => l.chapter === chapName);
+          const chapMatchesQ = !q || subMatchesQ || chapName.toLowerCase().includes(q);
+          const visibleLectures = chapMatchesQ
+            ? chapLectures
+            : chapLectures.filter(l => (l.title || "").toLowerCase().includes(q) || (l.doctor || "").toLowerCase().includes(q));
+          return { chapName, idx: idx + 1, lectures: visibleLectures, hasMatch: !q || chapMatchesQ || visibleLectures.length > 0 };
+        }).filter(c => c.hasMatch);
+
+        if (q && !subMatchesQ && chaptersData.length === 0) return;
+
+        const isSubOpen = q ? true : !!expandedSubjects[sub.id];
+        const safeSubId = escapeHtml(sub.id).replace(/'/g, "\\'");
+
+        const chaptersHtml = isSubOpen
+          ? `<div class="mt-3 pt-3 border-t border-appBorder dark:border-darkBorder space-y-2.5">
+              ${chaptersData.map(ch => {
+                const chapKey = `${sub.id}::${ch.chapName}`;
+                const isChapOpen = q ? true : !!expandedChapters[chapKey];
+                const safeChap = escapeHtml(ch.chapName).replace(/'/g, "\\'");
+                const safeKey = escapeHtml(chapKey).replace(/'/g, "\\'");
+
+                const lecturesHtml = isChapOpen
+                  ? `<div class="mt-2 pt-2 border-t border-appBorder/70 dark:border-darkBorder/70 space-y-1.5">
+                      ${
+                        ch.lectures.length === 0
+                          ? `<p class="text-[11px] text-muted dark:text-darkMuted text-center py-1.5">لا توجد محاضرات في هذا الفصل بعد</p>`
+                          : ch.lectures.map(lec => `
+                              <button
+                                onclick="closeDetailedIndex(); openPreviewModal(${lec.id});"
+                                class="w-full text-right p-2.5 rounded-xl bg-appCard dark:bg-darkCard border border-appBorder dark:border-darkBorder hover:border-plum/50 transition flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                  <p class="text-[12px] font-extrabold text-ink dark:text-darkInk truncate" dir="auto">${escapeHtml(lec.title)}</p>
+                                  <p class="text-[10.5px] font-semibold text-muted dark:text-darkMuted mt-0.5">${escapeHtml(lec.doctor || "")} • ${escapeHtml(lec.category)}</p>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-md bg-lavenderTint dark:bg-darkElevated text-plum dark:text-[#d8c9ff] text-[9.5px] font-extrabold uppercase shrink-0">${lec.file_ext === "audio" ? "صوتي" : lec.file_ext}</span>
+                              </button>
+                            `).join("")
+                      }
+                    </div>`
+                  : "";
+
+                return `
+                  <div class="rounded-2xl bg-appBg dark:bg-darkBg border border-appBorder dark:border-darkBorder p-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <button onclick="toggleIndexChapter('${safeKey}')" class="flex-1 flex items-center gap-2 text-right min-w-0">
+                        <span class="w-6 h-6 rounded-lg bg-plum text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">${ch.idx}</span>
+                        <div class="min-w-0">
+                          <p class="text-[12px] font-extrabold text-ink dark:text-darkInk truncate" dir="auto">${escapeHtml(ch.chapName)}</p>
+                          <p class="text-[10.5px] font-semibold text-muted dark:text-darkMuted">${ch.lectures.length} محاضرات</p>
+                        </div>
+                      </button>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="applyIndexFilter('${sub.term}', '${safeSubId}', '${safeChap}')" class="px-2.5 py-1 rounded-lg bg-lavenderTint dark:bg-darkElevated text-plum dark:text-[#d8c9ff] text-[10.5px] font-extrabold active:scale-95 transition">تصفية</button>
+                        <button onclick="toggleIndexChapter('${safeKey}')" class="w-7 h-7 rounded-lg bg-appCard dark:bg-darkCard border border-appBorder dark:border-darkBorder flex items-center justify-center text-muted dark:text-darkMuted">
+                          <svg class="w-3.5 h-3.5 transition-transform ${isChapOpen ? "rotate-180" : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                    ${lecturesHtml}
+                  </div>
+                `;
+              }).join("")}
+            </div>`
+          : "";
+
+        html += `
+          <div class="bg-appCard dark:bg-darkCard border border-appBorder dark:border-darkBorder rounded-[20px] p-4 shadow-[0_4px_14px_rgba(60,42,82,0.04)]">
+            <div class="flex items-center justify-between gap-2">
+              <button onclick="toggleIndexSubject('${safeSubId}')" class="flex-1 text-right min-w-0">
+                <h3 class="text-[14px] font-extrabold text-ink dark:text-darkInk">${escapeHtml(sub.id)} ${sub.ar ? `<span class="text-xs font-bold text-muted dark:text-darkMuted">(${escapeHtml(sub.ar)})</span>` : ""}</h3>
+                <p class="text-[11px] font-semibold text-plum dark:text-[#d8c9ff] mt-0.5">${sub.chapters.length} فصول • ${subLectures.length} محاضرات</p>
+              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="applyIndexFilter('${sub.term}', '${safeSubId}', null)" class="px-2.5 py-1.5 rounded-xl bg-plum text-white text-[11px] font-extrabold active:scale-95 transition">عرض الكل</button>
+                <button onclick="toggleIndexSubject('${safeSubId}')" class="w-8 h-8 rounded-xl bg-appBg dark:bg-darkElevated flex items-center justify-center text-plum dark:text-[#d8c9ff]">
+                  <svg class="w-4 h-4 transition-transform ${isSubOpen ? "rotate-180" : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+              </div>
+            </div>
+            ${chaptersHtml}
+          </div>
+        `;
+      });
+
+      body.innerHTML = html || `<div class="text-center py-10 text-xs font-bold text-muted dark:text-darkMuted">لا توجد نتائج مطابقة في هذا الترم</div>`;
+    }
+
+    // =========================================================================
+    // 10. نافذة المعاينة والتنزيل
+    // =========================================================================
+    function openPreviewModal(id) {
+      const item = lectures.find(i => i.id === id);
+      if (!item) return;
+      currentPreviewItem = item;
+
+      document.getElementById("prevTerm").textContent = item.term;
+      document.getElementById("prevSubject").textContent = item.subject;
+      document.getElementById("prevCategory").textContent = item.category;
+      document.getElementById("prevTitle").textContent = item.title;
+      document.getElementById("prevChapter").textContent = item.chapter;
+      document.getElementById("prevMeta").textContent = `${item.doctor || "اللجنة العلمية"} • ${formatArabicDate(item.created_at)}`;
+      document.getElementById("prevSummary").textContent = item.summary || "لا يوجد ملخص مضاف لهذا الملف.";
+
+      const isAudio = item.file_ext === "audio" || item.category === "تسجيلات";
+      const audioBox = document.getElementById("prevAudioBox");
+      audioBox.classList.toggle("hidden", !isAudio);
+      if (isAudio) {
+        document.getElementById("prevPlayAudioBtn").onclick = () => {
+          closePreviewModal();
+          playAudioItem(item.id);
+        };
+      }
+
+      document.getElementById("prevDownloadBtn").onclick = () => downloadItem(item.id);
+
+      const backdrop = document.getElementById("previewBackdrop");
+      const sheet = document.getElementById("previewSheet");
+      backdrop.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        backdrop.classList.remove("opacity-0");
+        sheet.classList.remove("translate-y-full", "sm:translate-y-4");
+      });
+    }
+
+    function closePreviewModal() {
+      const backdrop = document.getElementById("previewBackdrop");
+      const sheet = document.getElementById("previewSheet");
+      backdrop.classList.add("opacity-0");
+      sheet.classList.add("translate-y-full", "sm:translate-y-4");
+      setTimeout(() => backdrop.classList.add("hidden"), 240);
+    }
+
+    function closePreviewOnBackdrop(e) {
+      if (e.target.id === "previewBackdrop") closePreviewModal();
+    }
+
+    function copyPreviewSummary() {
+      if (!currentPreviewItem) return;
+      const ta = document.createElement("textarea");
+      ta.value = `${currentPreviewItem.title}\n${currentPreviewItem.chapter}\n\n${currentPreviewItem.summary}`;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("تم نسخ الملخص بنجاح");
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function downloadItem(id) {
+      const item = lectures.find(i => i.id === id);
+      if (!item || !item.file_url) {
+        showToast("لا يوجد رابط ملف متاح لهذه المحاضرة");
+        return;
+      }
+      window.open(item.file_url, "_blank", "noopener,noreferrer");
+      showToast("جاري فتح رابط التنزيل...");
+    }
+
+    // =========================================================================
+    // 11. المشغل الصوتي العائم (مع دعم رابط Drive البديل)
+    // =========================================================================
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function getDriveViewLink(url) {
+      if (!url) return "#";
+      const match = url.match(/id=([a-zA-Z0-9_-]+)/) || url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      return match ? `https://drive.google.com/file/d/${match[1]}/view` : url;
+    }
+
+    function playAudioItem(id) {
+      const item = lectures.find(i => i.id === id);
+      if (!item || !item.file_url) {
+        showToast("لا يوجد ملف صوتي مرفق لهذه المحاضرة");
+        return;
+      }
+
+      document.getElementById("floatingPlayer").classList.remove("hidden");
+      document.getElementById("floatTitle").textContent = item.title;
+      document.getElementById("audioFallbackLink").href = getDriveViewLink(item.file_url);
+      document.getElementById("audioFallbackBar").classList.add("hidden");
+
+      if (activeAudioId === id) {
+        togglePlayPause();
+        return;
+      }
+
+      activeAudioId = id;
+      realAudio.pause();
+      realAudio.src = item.file_url;
+      realAudio.playbackRate = SPEEDS[speedIdx];
+      realAudio.play()
+        .then(() => {
+          isAudioPlaying = true;
+          updateFloatingPlayerUI();
+          renderLibrary();
+        })
+        .catch(() => {
+          isAudioPlaying = false;
+          document.getElementById("audioFallbackBar").classList.remove("hidden");
+          updateFloatingPlayerUI();
+          renderLibrary();
+        });
+    }
+
+    realAudio.addEventListener("error", () => {
+      isAudioPlaying = false;
+      document.getElementById("audioFallbackBar").classList.remove("hidden");
+      updateFloatingPlayerUI();
+      renderLibrary();
+    });
+
+    realAudio.addEventListener("timeupdate", () => updateFloatingPlayerUI());
+    realAudio.addEventListener("ended", () => {
+      isAudioPlaying = false;
+      updateFloatingPlayerUI();
+      renderLibrary();
+    });
+
+    function togglePlayPause() {
+      if (isAudioPlaying) {
+        realAudio.pause();
+        isAudioPlaying = false;
+      } else {
+        realAudio.play().then(() => {
+          isAudioPlaying = true;
+          updateFloatingPlayerUI();
+          renderLibrary();
+        }).catch(() => {
+          document.getElementById("audioFallbackBar").classList.remove("hidden");
+        });
+      }
+      updateFloatingPlayerUI();
+      renderLibrary();
+    }
+
+    function seekAudio(val) {
+      if (realAudio.duration) {
+        realAudio.currentTime = (val / 100) * realAudio.duration;
+      }
+      updateFloatingPlayerUI();
+    }
+
+    function cycleSpeed() {
+      speedIdx = (speedIdx + 1) % SPEEDS.length;
+      realAudio.playbackRate = SPEEDS[speedIdx];
+      document.getElementById("floatSpeedBtn").textContent = `${SPEEDS[speedIdx]}x`;
+    }
+
+    function closeFloatingPlayer() {
+      realAudio.pause();
+      isAudioPlaying = false;
+      activeAudioId = null;
+      document.getElementById("floatingPlayer").classList.add("hidden");
+      renderLibrary();
+    }
+
+    function updateFloatingPlayerUI() {
+      const pct = realAudio.duration ? (realAudio.currentTime / realAudio.duration) * 100 : 0;
+      document.getElementById("floatSlider").value = pct;
+      document.getElementById("floatTime").textContent = `${formatTime(realAudio.currentTime)} / ${formatTime(realAudio.duration)}`;
+      document.getElementById("floatPlayBtn").innerHTML = isAudioPlaying
+        ? `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`
+        : `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+    }
+
+    // =========================================================================
+    // 12. قوائم لوحة المشرفين المترابطة
+    // =========================================================================
+    function initAdminFormSelectors() {
+      onAdminTermChange();
+    }
+
+    function onAdminTermChange() {
+      const term = document.getElementById("inpTerm").value;
+      const subSelect = document.getElementById("inpSubject");
+      const subs = getAllSubjects().filter(s => s.term === term);
+      subSelect.innerHTML =
+        subs.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.id)}${s.ar ? ` (${escapeHtml(s.ar)})` : ""}</option>`).join("") +
+        `<option value="__custom__">+ إضافة مادة جديدة...</option>`;
+      onAdminSubjectChange();
+    }
+
+    function onAdminSubjectChange() {
+      const subId = document.getElementById("inpSubject").value;
+      const customInp = document.getElementById("inpCustomSubject");
+      const isCustom = subId === "__custom__";
+      customInp.classList.toggle("hidden", !isCustom);
+      customInp.required = isCustom;
+
+      const subObj = getAllSubjects().find(s => s.id === subId);
+      const chapSelect = document.getElementById("inpChapterSelect");
+      const chapters = subObj ? subObj.chapters : [];
+      chapSelect.innerHTML =
+        chapters.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("") +
+        `<option value="__new__">+ إضافة فصل جديد...</option>`;
+      onAdminChapterSelectChange();
+    }
+
+    function onAdminChapterSelectChange() {
+      const val = document.getElementById("inpChapterSelect").value;
+      const newInp = document.getElementById("inpNewChapter");
+      const isNew = val === "__new__";
+      newInp.classList.toggle("hidden", !isNew);
+      newInp.required = isNew;
+    }
+
+    function onFilePicked(input) {
+      if (input.files && input.files[0]) {
+        document.getElementById("filePickerLabel").textContent = "تم اختيار: " + input.files[0].name;
+      }
+    }
+
+    function insertSummaryTemplate() {
+      const title = document.getElementById("inpTitle").value.trim() || "المحاضرة";
+      const sub = document.getElementById("inpSubject").value;
+      document.getElementById("inpSummary").value =
+        `• أبرز محاور (${title}) في مادة ${sub === "__custom__" ? "المادة" : sub}:\n• النقاط السريرية المهمة والتفريق بين الحالات.\n• ملاحظات اللجنة العلمية للمراجعة السريعة.`;
+      showToast("تم إدراج قالب الملخص السريع");
+    }
+
+    function renderAdminList() {
+      document.getElementById("adminTotalBadge").textContent = `${lectures.length} ملف`;
+      const list = document.getElementById("adminFilesList");
+      if (lectures.length === 0) {
+        list.innerHTML = `<p class="text-center text-xs text-muted dark:text-darkMuted py-4">لا توجد محاضرات منشورة بعد.</p>`;
+        return;
+      }
+      list.innerHTML = lectures.map(item => {
+        const safeTitle = escapeHtml(item.title).replace(/'/g, "\\'");
+        return `
+          <div class="bg-appCard dark:bg-darkCard border border-appBorder dark:border-darkBorder rounded-2xl p-3 flex items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-ink dark:text-darkInk truncate" dir="auto">${escapeHtml(item.title)}</p>
+              <p class="text-[10.5px] font-semibold text-muted dark:text-darkMuted mt-0.5 truncate">${escapeHtml(item.term)} • ${escapeHtml(item.subject)} • ${escapeHtml(item.chapter)}</p>
+            </div>
+            <button onclick="requestDeleteLecture(${item.id}, '${safeTitle}')" class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold shrink-0 active:scale-95 transition">
+              حذف
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 13. الإشعارات والتشغيل عند تحميل الصفحة
+    // =========================================================================
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    window.onload = async function () {
+      try {
+        if (localStorage.getItem(THEME_KEY) === "dark") {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {}
+
+      renderFilterRows();
+      renderBreadcrumb();
+      await checkAdminSession();
+      await fetchLectures();
+    };
+  </script>
+</body>
+</html>
